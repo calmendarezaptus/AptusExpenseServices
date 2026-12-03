@@ -9,8 +9,11 @@ const idParam = value => typeof value === 'string' && /^\d{1,12}$/.test(value);
 const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 
+// "Hoy" en México, no en UTC: con UTC, después de las 18:00 se aceptaba la fecha de mañana.
+export const hoyMexico = (ahora = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ahora);
+
 // Fecha del reembolso: opcional (la API usa hoy). No se aceptan fechas futuras ni muy antiguas.
-export function validateReembolso(body, hoy = new Date().toISOString().slice(0, 10)) {
+export function validateReembolso(body, hoy = hoyMexico()) {
     if (body !== undefined && body !== null && (typeof body !== 'object' || Array.isArray(body))) throw new GastoError('Se requiere un objeto JSON.');
     const fecha = body?.fecha;
     if (fecha === undefined || fecha === null || fecha === '') return {};

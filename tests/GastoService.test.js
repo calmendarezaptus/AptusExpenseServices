@@ -84,3 +84,8 @@ test('cliente: sin configuración responde 503', async () => {
     const api = new PrebillApiClient('1', { http: {}, config: { async get() { return { endpoint: '', token: '' }; } } });
     await assert.rejects(api.request('get', '/gastos'), e => e.status === 503);
 });
+
+test('montos con 2 decimales que en binario no son exactos (1.12, 4.90...) se aceptan', () => {
+    for (const monto of [...[1.1, 1.15, 2.2, 0.29, 0.07, 1.12, 4.9, 8.05, 2.03], 1234.56, 99999.99]) assert.equal(validateGasto('1', { ...input, monto }).monto, monto);
+    assert.throws(() => validateGasto('1', { ...input, monto: 10.005 }), /2 decimales/);
+});

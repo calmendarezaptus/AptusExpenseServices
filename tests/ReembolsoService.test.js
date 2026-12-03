@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import ReembolsoService, { validateReembolso } from '../services/ReembolsoService.js';
+import ReembolsoService, { validateReembolso, hoyMexico } from '../services/ReembolsoService.js';
 
 function fixture(gastos) {
     const calls = [];
@@ -50,4 +50,12 @@ test('deshacer: solo si está reembolsado', async () => {
     assert.equal(writes(calls).length, 0);
     await service.deshacer('27');
     assert.deepEqual(writes(calls).map(c => [c.method, c.path]), [['delete', '/gastos/27/reembolso']]);
+});
+
+test('"hoy" del reembolso es la fecha de México, no la de UTC', () => {
+    // 2026-12-03 20:30 en CDMX = 2026-12-04 02:30 UTC
+    assert.equal(hoyMexico(new Date('2026-12-04T02:30:00Z')), '2026-12-03');
+    assert.equal(hoyMexico(new Date('2026-12-03T12:00:00Z')), '2026-12-03');
+    assert.throws(() => validateReembolso({ fecha: '2026-12-04' }, hoyMexico(new Date('2026-12-04T02:30:00Z'))), /futura/);
+    assert.deepEqual(validateReembolso({ fecha: '2026-12-03' }, hoyMexico(new Date('2026-12-04T02:30:00Z'))), { fecha: '2026-12-03' });
 });

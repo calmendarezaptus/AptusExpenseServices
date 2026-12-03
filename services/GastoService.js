@@ -1,4 +1,5 @@
 import PrebillApiClient from '../core/PrebillApiClient.js';
+import { hasMaxDecimals } from '../core/http.js';
 
 export class GastoError extends Error {
     constructor(message, status = 400) { super(message); this.status = status; }
@@ -25,7 +26,7 @@ export function validateGasto(organizationId, body, { update = false } = {}) {
     if (!isDate(body.fecha)) throw new GastoError('fecha debe ser una fecha válida YYYY-MM-DD.');
     payload.fecha = body.fecha;
     if (typeof body.monto !== 'number' || !Number.isFinite(body.monto) || body.monto <= 0) throw new GastoError('monto debe ser un número mayor que 0.');
-    if (Math.round(body.monto * 100) !== body.monto * 100) throw new GastoError('monto admite como máximo 2 decimales.');
+    if (!hasMaxDecimals(body.monto)) throw new GastoError('monto admite como máximo 2 decimales.');
     payload.monto = body.monto;
     if (body.descripcion !== undefined) {
         if (typeof body.descripcion !== 'string') throw new GastoError('descripcion debe ser texto.');
